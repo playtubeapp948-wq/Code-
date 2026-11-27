@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 32)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.packageName is string &&
+             data.packageName.size() >= 3 &&
+             data.packageName.size() <= 120 &&
+             data.language in ['KOTLIN', 'JAVA', 'XML', 'HTML', 'CSS', 'JAVASCRIPT', 'PYTHON', 'CPP'] &&
+             data.template is string &&
+             data.template.size() >= 1 &&
+             data.template.size() <= 60 &&
+             (!('folderGroup' in data) || (data.folderGroup is string && data.folderGroup.size() <= 60)) &&
+             data.minSdk is int &&
+             data.minSdk >= 16 &&
+             data.minSdk <= 36 &&
+             data.targetSdk is int &&
+             data.targetSdk >= 24 &&
+             data.targetSdk <= 36 &&
+             data.versionCode is int &&
+             data.versionCode >= 1 &&
+             data.versionName is string &&
+             data.versionName.size() >= 1 &&
+             data.versionName.size() <= 30 &&
+             data.dependencies is list &&
+             data.dependencies.size() <= 30 &&
+             (data.dependencies.size() == 0 || data.dependencies[0] is string) &&
+             (!('cloudBuildUrl' in data) || (data.cloudBuildUrl is string && data.cloudBuildUrl.size() <= 300)) &&
+             (!('lastBuildStatus' in data) || (data.lastBuildStatus is string && data.lastBuildStatus.size() <= 40)) &&
+             data.fileCount is int &&
+             data.fileCount >= 0 &&
+             data.totalBytes is int &&
+             data.totalBytes >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCodeFile(data, userId, projectId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.projectId is string &&
+             data.projectId == projectId &&
+             data.path is string &&
+             data.path.size() >= 1 &&
+             data.path.size() <= 250 &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 100 &&
+             data.directory is bool &&
+             data.language is string &&
+             data.language.size() >= 1 &&
+             data.language.size() <= 30 &&
+             data.content is string &&
+             data.content.size() <= 500000 &&
+             data.sizeBytes is int &&
+             data.sizeBytes >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidGitCommit(data, userId, projectId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.projectId is string &&
+             data.projectId == projectId &&
+             data.message is string &&
+             data.message.size() >= 1 &&
+             data.message.size() <= 200 &&
+             data.branch is string &&
+             data.branch.size() >= 1 &&
+             data.branch.size() <= 60 &&
+             data.filesChanged is int &&
+             data.filesChanged >= 0 &&
+             (!('summary' in data) || (data.summary is string && data.summary.size() <= 2000)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'bio', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'bio', 'preferredLanguage', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /projects/{projectId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'packageName', 'language', 'template', 'minSdk', 'targetSdk', 'versionCode', 'versionName', 'dependencies', 'fileCount', 'totalBytes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'packageName', 'language', 'template', 'folderGroup', 'minSdk', 'targetSdk', 'versionCode', 'versionName', 'dependencies', 'cloudBuildUrl', 'lastBuildStatus', 'fileCount', 'totalBytes', 'createdAt', 'updatedAt']) &&
+                         isValidProject(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidProject(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'packageName', 'language', 'template', 'folderGroup', 'minSdk', 'targetSdk', 'versionCode', 'versionName', 'dependencies', 'cloudBuildUrl', 'lastBuildStatus', 'fileCount', 'totalBytes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /files/{fileId} {
+          allow list: if isOwner(userId);
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(fileId);
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(fileId) &&
+                           incoming().keys().hasAll(['userId', 'projectId', 'path', 'name', 'directory', 'language', 'content', 'sizeBytes', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'projectId', 'path', 'name', 'directory', 'language', 'content', 'sizeBytes', 'createdAt', 'updatedAt']) &&
+                           isValidCodeFile(incoming(), userId, projectId);
+          allow update: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(fileId) &&
+                           isValidCodeFile(incoming(), userId, projectId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().projectId == existing().projectId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['path', 'name', 'directory', 'language', 'content', 'sizeBytes', 'updatedAt']);
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(fileId);
+        }
+
+        match /commits/{commitId} {
+          allow list: if isOwner(userId);
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(commitId);
+          allow create: if isOwner(userId) &&
+                           isValidId(projectId) &&
+                           isValidId(commitId) &&
+                           incoming().keys().hasAll(['userId', 'projectId', 'message', 'branch', 'filesChanged', 'createdAt']) &&
+                           incoming().keys().hasOnly(['userId', 'projectId', 'message', 'branch', 'filesChanged', 'summary', 'createdAt']) &&
+                           isValidGitCommit(incoming(), userId, projectId);
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(commitId);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CODE SPACE</string>
+    <string name="tagline">Code Anywhere. Build Everything.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="logout">Logout</string>
+</resources>

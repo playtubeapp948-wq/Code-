@@ -1,0 +1,6 @@
+{
+  "name": "CODE SPACE",
+  "description": "Mobile Android IDE & Multi-Language Code Editor with Project Manager, Live Runner, Preview, Terminal, Git, and Cloud APK Build Console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

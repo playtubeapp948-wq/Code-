@@ -1,0 +1,252 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Developer profile and preferences for a CODE SPACE user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Developer display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short developer bio."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Selected UI/coding locale preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "CodeProject": {
+      "title": "CodeProject",
+      "description": "An IDE workspace project with language, Gradle settings, and metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Project display name."
+        },
+        "packageName": {
+          "type": "string",
+          "description": "Android application/package ID."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["KOTLIN", "JAVA", "XML", "HTML", "CSS", "JAVASCRIPT", "PYTHON", "CPP"],
+          "description": "Primary programming language."
+        },
+        "template": {
+          "type": "string",
+          "description": "Project starter template identifier."
+        },
+        "folderGroup": {
+          "type": "string",
+          "description": "Optional workspace folder group."
+        },
+        "minSdk": {
+          "type": "integer",
+          "description": "Android minSdkVersion."
+        },
+        "targetSdk": {
+          "type": "integer",
+          "description": "Android targetSdkVersion."
+        },
+        "versionCode": {
+          "type": "integer",
+          "description": "App versionCode."
+        },
+        "versionName": {
+          "type": "string",
+          "description": "App versionName."
+        },
+        "dependencies": {
+          "type": "array",
+          "description": "Gradle dependency coordinates."
+        },
+        "cloudBuildUrl": {
+          "type": "string",
+          "description": "Optional remote Gradle cloud build server URL."
+        },
+        "lastBuildStatus": {
+          "type": "string",
+          "description": "Latest build outcome summary."
+        },
+        "fileCount": {
+          "type": "integer",
+          "description": "Count of files in the project."
+        },
+        "totalBytes": {
+          "type": "integer",
+          "description": "Total source size in bytes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "packageName",
+        "language",
+        "template",
+        "minSdk",
+        "targetSdk",
+        "versionCode",
+        "versionName",
+        "dependencies",
+        "fileCount",
+        "totalBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CodeFile": {
+      "title": "CodeFile",
+      "description": "A source file or directory node inside a CODE SPACE project.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent project document ID."
+        },
+        "path": {
+          "type": "string",
+          "description": "Relative path within the project."
+        },
+        "name": {
+          "type": "string",
+          "description": "File or folder name."
+        },
+        "directory": {
+          "type": "boolean",
+          "description": "True if this entry represents a directory."
+        },
+        "language": {
+          "type": "string",
+          "description": "Detected file language."
+        },
+        "content": {
+          "type": "string",
+          "description": "Source code text content."
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Content byte length."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "path",
+        "name",
+        "directory",
+        "language",
+        "content",
+        "sizeBytes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GitCommitRecord": {
+      "title": "GitCommitRecord",
+      "description": "Immutable Git version control commit snapshot for a project.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "projectId": {
+          "type": "string",
+          "description": "Parent project document ID."
+        },
+        "message": {
+          "type": "string",
+          "description": "Commit message."
+        },
+        "branch": {
+          "type": "string",
+          "description": "Branch name."
+        },
+        "filesChanged": {
+          "type": "integer",
+          "description": "Number of changed files in commit."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Changed file summary."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "projectId", "message", "branch", "filesChanged", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User-scoped developer profile document."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CodeProject" },
+      "description": "User-owned IDE projects."
+    },
+    "/users/{userId}/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/CodeFile" },
+      "description": "Files and folders belonging to a user's project."
+    },
+    "/users/{userId}/projects/{projectId}/commits/{commitId}": {
+      "schema": { "$ref": "#/entities/GitCommitRecord" },
+      "description": "Git commit log entries for a user's project."
+    }
+  }
+}
