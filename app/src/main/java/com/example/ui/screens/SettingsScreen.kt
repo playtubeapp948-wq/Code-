@@ -76,6 +76,7 @@ fun SettingsScreen(
     onUpdateSettings: ((EditorSettings) -> EditorSettings) -> Unit,
     onBackupNow: () -> Unit,
     onClearCache: () -> Unit,
+    onOpenBuildScreen: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -290,6 +291,29 @@ fun SettingsScreen(
                             Spacer(Modifier.width(6.dp))
                             Text("Clear Cache")
                         }
+                    }
+                }
+            }
+        }
+
+        // APK / AAB Generator Shortcut
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(18.dp),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("APK / AAB Build Generator", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "Configure Gradle settings, connect a Cloud Build Server URL, and generate APK, AAB, or Gradle Build Bundles.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(
+                        onClick = onOpenBuildScreen,
+                        modifier = Modifier.fillMaxWidth().testTag("settings_open_build_btn"),
+                    ) {
+                        Text("Open APK / AAB Generator")
                     }
                 }
             }

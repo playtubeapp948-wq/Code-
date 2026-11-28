@@ -448,6 +448,7 @@ private fun AuthenticatedIdeRoot(
                             onUpdateSettings = { transform -> viewModel.updateSettings(transform) },
                             onBackupNow = { viewModel.backupAllProjects(context) },
                             onClearCache = { viewModel.clearCache(context) },
+                            onOpenBuildScreen = { navigateTo(Routes.BUILD) },
                             onLogout = {
                                 signOutUser(credentialManager, scope)
                             },
